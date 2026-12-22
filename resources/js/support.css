@@ -1,0 +1,197 @@
+aside {
+    overflow-y: auto;
+}
+aside nav {
+    margin-top: 1.75rem;
+    gap: 0.2rem;
+}
+aside nav button {
+    text-align: left;
+    min-height: 44px;
+    padding: 10px 12px;
+    gap: 10px;
+}
+aside nav svg {
+    flex-shrink: 0;
+}
+.deskCount {
+    background: var(--accent);
+    color: var(--on-accent);
+    padding: 0 0.42rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    margin-left: auto;
+}
+.visitorDesk {
+    max-width: 970px;
+    width: 92%;
+    margin: 3rem auto;
+}
+.visitorDesk > .split {
+    padding-bottom: 1.5rem;
+}
+.helpDesk a {
+    color: var(--link);
+}
+.helpGrid,
+.helpFilters,
+.auditEntry {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+}
+.helpGrid {
+    grid-template-columns: minmax(240px, 1fr) minmax(0, 1.9fr);
+}
+.helpGrid > * {
+    min-width: 0;
+}
+.helpDesk .panel,
+.auditPanel {
+    overflow-wrap: anywhere;
+}
+.helpDesk button,
+.auditPanel button {
+    min-height: 44px;
+}
+.helpDesk p,
+.auditPanel p {
+    margin: 0.7rem 0;
+}
+.helpFilters {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+    gap: 0.6rem;
+    align-items: end;
+    margin: 0.8rem 0;
+}
+.helpFilters input,
+.helpFilters select,
+.helpFilters label {
+    min-width: 0;
+    width: 100%;
+    margin-bottom: 0;
+}
+.helpThread label {
+    display: block;
+    margin: 1rem 0;
+}
+.helpThread textarea {
+    display: block;
+    width: 100%;
+    resize: vertical;
+    color: var(--text);
+    background: var(--surface);
+    font: inherit;
+    padding: 0.85rem;
+    border: 1px solid var(--muted);
+    border-radius: var(--button-radius);
+    margin-top: 0.4rem;
+}
+.helpThread textarea:focus {
+    outline: 2px solid var(--link);
+}
+.helpThread .helpConsent input {
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    vertical-align: middle;
+    margin: 0 0.25rem 0 0;
+}
+.helpDesk small,
+.auditPanel small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.83rem;
+}
+.threadPick {
+    width: 100%;
+    display: block;
+    text-align: left;
+    border-top: 1px solid var(--line);
+    padding: 0.9rem 0.6rem;
+}
+.threadPick small {
+    font-weight: 400;
+}
+.threadPick[aria-pressed="true"],
+.threadPick:hover {
+    background: var(--background);
+    box-shadow: inset 3px 0 var(--accent);
+}
+.helpWelcome {
+    text-align: center;
+    padding: 3rem 1.25rem;
+}
+.helpWelcome svg {
+    color: var(--link);
+    margin-bottom: 0.75rem;
+}
+.helpLog {
+    max-height: 48vh;
+    overflow: auto;
+    padding: 1rem 0.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    overscroll-behavior: contain;
+}
+.bubble {
+    background: var(--background);
+    align-self: flex-start;
+    max-width: 90%;
+    padding: 0.75rem 1rem;
+    border-radius: 1rem 1rem 1rem 0.2rem;
+    white-space: pre-wrap;
+    flex: none;
+}
+.bubble.agent {
+    align-self: flex-end;
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+    border-radius: 1rem 1rem 0.2rem 1rem;
+}
+.bubble small {
+    margin-bottom: 0.28rem;
+}
+.auditEntry {
+    border-top: 1px solid var(--line);
+    padding: 0.9rem 0;
+    grid-template-columns: 1fr 1.3fr 1fr;
+}
+.auditEntry b {
+    text-transform: capitalize;
+}
+.presence {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+}
+.presence i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex: none;
+}
+.presence .online {
+    background: #228451;
+}
+@media (max-width: 760px) {
+    .helpGrid {
+        display: block;
+    }
+    .helpGrid.reading .helpList,
+    .helpGrid:not(.reading) .helpWelcome {
+        display: none;
+    }
+    .auditEntry {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+    }
+    .auditEntry > small {
+        grid-column: 1/-1;
+    }
+    .visitorDesk {
+        margin: 1rem auto;
+    }
+}

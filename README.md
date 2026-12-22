@@ -4,7 +4,7 @@
 
 A gym membership portal and companion WordPress website. Members can join online, choose a plan, pay, and show a single-use QR pass at reception. Staff can also register walk-ins, confirm payments, and check people in by name or membership number.
 
-[Setup](#run-locally) · [Seed the demo](#seed-the-demo) · [Dashboard](#reading-the-dashboard) · [API and data model](docs/architecture.md) · [Features](#features) · [WordPress](docs/wordpress.md) · [Deployment](docs/deployment.md) · [Testing](#testing)
+[Setup](#run-locally) · [Seed the demo](#seed-the-demo) · [Dashboard](#reading-the-dashboard) · [Live chat and audit](#support-and-audit) · [API and data model](docs/architecture.md) · [Features](#features) · [WordPress](docs/wordpress.md) · [Deployment](docs/deployment.md) · [Testing](#testing)
 
 ![Soho24 Gym website with links to membership and sign-in](docs/images/website.png)
 
@@ -15,6 +15,7 @@ A gym membership portal and companion WordPress website. Members can join online
 | Area | What you can do |
 | --- | --- |
 | [Dashboard](#reading-the-dashboard) | Review upcoming renewals, lapsed memberships, visit trends, pending payments and net collections. Members see their own plan and renewal options. |
+| [Support and audit](#support-and-audit) | Visitors and members chat with reception. Members send feedback and complaints to administrators. Filter staff actions by date, actor and action. |
 | Accounts | Register online or at reception, invite staff, recover passwords, manage access and verify staff sign-ins by email. |
 | Member records | Search by name, member number or exact email. Maintain a private photo, contact details, emergency contact and notification preferences. |
 | Memberships | Create time-based plans and visit packs. Archive plans, request renewals, grant complimentary access, suspend or resume a term, and record reasons for visit adjustments. |
@@ -38,6 +39,41 @@ A gym membership portal and companion WordPress website. Members can join online
 - **Members** see the expiry time, calendar days remaining and renewal price for an eligible dated plan. An early renewal shows the confirmed next term. Visit passes show their remaining balance and have no fixed renewal date. Renewal requires a request and payment where applicable.
 - **Attendance** counts admissions over 7 or 30 calendar days. Recent attempts include declines. Open **Attendance history** for the full list, date and result filters. Staff can also see recent visits in a member record. Members see only their own attendance.
 - **Net collections** show receipted payments less recorded refunds today and this month. Only administrators see these totals. Reception can check members in and review attendance.
+
+## Support and audit
+
+| Start here | Who handles it | What happens |
+| --- | --- | --- |
+| WordPress **Live chat** or the portal’s `/chat` page | Receptionists | Adult visitors can ask about joining without signing in. If reception is offline, the message stays in the inbox. An optional email lets staff follow up manually. |
+| Member **Support → New message → Live chat** | Receptionists | The conversation stays with the member account across sign-ins. |
+| Member **Support → New message → Feedback** | Branch administrators and super administrators | Members can suggest improvements and read staff replies in Support. |
+| Member **Support → New message → Complaint** | Branch administrators and super administrators | The member and branch administrators share a private thread. Reception cannot open it. |
+| Administrator **Audit log** | Branch administrators and super administrators | Filter by staff account, action and branch-local date. Check who replied, resolved a thread, processed a check-in or changed a membership. |
+
+Receptionists use **Live chat**. Administrators use **Feedback & complaints** and can filter by type. **Awaiting staff** means the customer sent the latest message. A staff response changes the status to **Staff replied**. A new customer reply returns it to **Awaiting staff**. After replying, staff can select **Mark resolved**. A resolved thread remains readable and requires a new conversation for further questions.
+
+[View the reception inbox](docs/images/chat-desk.png) · [View the audit log](docs/images/chat-audit.png)
+
+### Configure live chat and staff access
+
+1. **Upgrade the portal.** Back up the database and preserve `APP_KEY`. Follow the [deployment guide](docs/deployment.md) to install dependencies and build the assets with `npm ci` and `npm run build`. Run `php artisan migrate --force` to create [support_threads and support_messages](database/migrations/2026_12_22_000008_support.php). Refresh cached configuration, routes and views with `php artisan config:cache`, `php artisan route:cache` and `php artisan view:cache`.
+2. **Configure the portal environment.** Set `APP_URL` to the portal’s HTTPS origin. The [example environment](.env.example) uses `SESSION_DRIVER=database`, `SESSION_LIFETIME=120` minutes and `CACHE_STORE=database`. Use a distinct `SESSION_COOKIE` and `CACHE_PREFIX` for each installation. Set `SESSION_SECURE_COOKIE=true` and `SESSION_ENCRYPT=true` on HTTPS. Exclude portal pages and APIs from shared page caches.
+3. **Connect WordPress.** Deploy the [companion theme](wordpress/auracle-gym). In **Appearance → Customize → Site Identity → HTTPS portal URL**, enter the origin, such as `https://members.example.org`. The theme adds `/chat` and opens it in a new tab. An empty or invalid origin hides the launcher. See [WordPress checks](docs/wordpress.md#live-chat).
+4. **Invite staff.** As the super administrator, open **Team → Invite staff**. Give each person their own account. Assign a receptionist for chat and an administrator for feedback and complaints. The owner can also handle feedback and complaints. Check mail delivery for invitation links and staff sign-in codes. The local log mailer writes these to `storage/logs/laravel.log`.
+5. **Open the reception inbox while on duty.** The portal uses HTTP polling and needs no separate WebSocket service. Visible inboxes refresh every five seconds, open conversations every four seconds and the sidebar count every 20 seconds. Reception appears online for up to 20 seconds after its last inbox refresh. Being signed in elsewhere in the portal does not signal availability.
+
+**Visitor privacy.** Guest chat uses the current browser session and routes to branch 1. Losing that session ends access to the thread. The email is unverified and cannot restore chat access. The portal does not send automatic chat emails or SMS. Messages accept up to 2,000 characters. Message bodies and follow-up addresses are encrypted with the application key. Define retention rules before taking real enquiries.
+
+**Audit scope.** Each event shows the time, account or System, action and affected record. Filter by `support.replied` or `support.resolved` and match the thread ID to the inbox. The [audit view](app/Http/Controllers/AuditController.php) also includes historical attendance from the check-in ledger. It excludes message bodies and visitor contact addresses. The record identifies the account used. It cannot establish who used a shared password, and it does not track every page view or protect against database edits.
+
+### Verify the support workflow
+
+Use separate browser profiles for a visitor, receptionist, member and administrator. The [dashboard seeder](#seed-the-demo) supplies a test member. Invite the receptionist separately.
+
+1. As a visitor, open `/chat` and send a fictional enquiry. Reply from **Live chat** and confirm the visitor sees the reply without refreshing.
+2. As the member, send feedback and a complaint. Check both appear in **Feedback & complaints** and neither appears in the reception inbox.
+3. Reply to the complaint, mark it resolved and filter **Audit log** by staff account and action. Compare the thread IDs and timestamps.
+4. Run `php vendor/bin/phpunit --filter SupportTest` to check browser-session isolation, role restrictions, encrypted storage and audit filtering.
 
 ## Pricing and the public website
 
@@ -71,9 +107,9 @@ An adult walk-in costs ₦4,000 for one visit. The example has 13 selectable opt
 
 | Role | Typical tasks |
 | --- | --- |
-| Member | Manage their own profile, request or renew a plan, pay, retrieve receipts and present a QR code. |
-| Receptionist | Register walk-ins, locate members, request plans, record verified manual payments and process check-ins. |
-| Gym administrator | Manage plans and member entitlements, adjust balances, record refunds and configure alerts. |
+| Member | Manage their own profile, request or renew a plan, pay, retrieve receipts, present a QR code and contact staff through Support. |
+| Receptionist | Register walk-ins, locate members, request plans, record verified manual payments, process check-ins and answer live chats. |
+| Gym administrator | Manage plans and member entitlements, adjust balances, record refunds, configure alerts, handle feedback and complaints and review the audit log. |
 | Super administrator | Manage staff access, public branding and the branch's payment provider choices in addition to administrator duties. |
 
 The WordPress administrator is a separate account. WordPress does not need access to the portal database or payment keys.
@@ -137,7 +173,7 @@ The command refuses production and databases with members or attendance. To repe
 flowchart LR
   Visitor --> WP[WordPress website]
   WP -->|Public branding and prices| Portal[Laravel portal]
-  WP -->|Join or sign in| UI[React interface]
+  WP -->|Join, sign in or chat| UI[React interface]
   Member --> UI
   Staff --> UI
   UI -->|Session and CSRF| Portal
@@ -178,7 +214,7 @@ Follow [the deployment guide](docs/deployment.md) for shared hosting, cron, back
 
 - Check-in requires a connection to the portal. RFID, automatic door control and offline admission are outside this release.
 - Recording a refund documents a completed action. It does not send money or revoke access.
-- The portal supplies website prices. The sample timetable remains editorial content. The enquiry form opens the visitor's mail application.
+- The portal supplies website prices. The sample timetable remains editorial content. The separate enquiry form opens the visitor’s mail application. Live chat uses the portal inbox.
 - The included tests do not establish live payment settlement, email delivery, SMS delivery or physical camera compatibility.
 
 See [third-party credits](docs/credits.md) for the website design, fonts, imagery and dependency notices.

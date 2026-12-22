@@ -1,4 +1,6 @@
 import { Renewals, Visits, Collections, Term } from "./Overview.jsx";
+import Support, { AuditLog, useWaiting } from "./Support.jsx";
+import { MessagesSquare, ClipboardList } from "lucide-react";
 import { Bell } from "lucide-react";
 import React, { useState as state, useEffect as effect } from "react";
 
@@ -720,6 +722,11 @@ export default function Portal({ user: u, onUser }) {
         late: false,
         page: 0,
     });
+    const inbox = admin
+        ? "Feedback & complaints"
+        : self
+          ? "Support"
+          : "Live chat";
     const [brandSaved, clearSaved] = state(
         !!sessionStorage.getItem("brandSaved"),
     );
@@ -729,9 +736,11 @@ export default function Portal({ user: u, onUser }) {
         return () => clearTimeout(t);
     }, []);
     const [page, tab] = state(
-            u.role === "super" && sessionStorage.getItem("brandSaved")
-                ? "Branding"
-                : "Overview",
+            location.pathname === "/chat"
+                ? inbox
+                : u.role === "super" && sessionStorage.getItem("brandSaved")
+                  ? "Branding"
+                  : "Overview",
         ),
         [data, set] = state(null),
         [detail, select] = state(null),
@@ -827,9 +836,12 @@ export default function Portal({ user: u, onUser }) {
         else if (detail) await open(detail.id);
         else if (self && path.includes("subscriptions")) go("Overview");
     }
+    const waiting = useWaiting(page);
     const nav = [
         ["Overview", LayoutGrid],
         ["Attendance", ScanLine],
+        [inbox, MessagesSquare],
+        ...(admin ? [["Audit log", ClipboardList]] : []),
         ...(admin ? [["Notifications", Bell]] : []),
         ...(!self ? [["Members", Users]] : []),
         ["Plans", Layers],
@@ -924,12 +936,23 @@ export default function Portal({ user: u, onUser }) {
                         >
                             <I size={19} />
                             {n}
+                            {n === inbox && waiting > 0 && (
+                                <span
+                                    className="deskCount"
+                                    aria-label={
+                                        waiting + " awaiting a response"
+                                    }
+                                >
+                                    {waiting}
+                                </span>
+                            )}
                         </button>
                     ))}
                 </nav>
                 <div className="identity">
                     <a
-                        href="/privacy" className="ovPrivacy"
+                        href="/privacy"
+                        className="ovPrivacy"
                         target="_blank"
                         rel="noopener"
                         style={{
@@ -1054,6 +1077,10 @@ export default function Portal({ user: u, onUser }) {
                             {page === "Branding" && u.role === "super" && (
                                 <BrandEditor initial={brand} />
                             )}
+                            {page === inbox && (
+                                <Support user={u} zone={data.branch.timezone} />
+                            )}
+                            {page === "Audit log" && admin && <AuditLog />}
                             {page === "Notifications" && admin && <Alerts />}
                             {page === "Attendance" && (
                                 <Attendance

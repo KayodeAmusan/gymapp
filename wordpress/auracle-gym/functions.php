@@ -177,3 +177,17 @@ add_filter('the_content', function ($html) {
 }, 12);
 
 require_once __DIR__.'/pricing.php';
+
+add_action('wp_footer', function () {
+    $portal = auracle_portal();
+    if (! $portal) return;
+    ?>
+    <a class="auracle-chat" href="<?=esc_url($portal.'/chat')?>" target="_blank" rel="noopener noreferrer" aria-label="Chat with reception (opens in a new tab)">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 1-12 8.5L3 22l1.5-6A9 9 0 1 1 21 12Z"/><path d="M8 10h8m-8 4h5"/></svg>Live chat
+    </a>
+    <style>
+    a.auracle-chat{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:18px;z-index:990;display:inline-flex;align-items:center;gap:9px;background:#191b19;color:white;border:1px solid #fff5;border-radius:30px;padding:14px 19px;font:600 15px/1 system-ui;box-shadow:0 6px 24px #0003;text-decoration:none}
+    a.auracle-chat svg{color:#ff8058}a.auracle-chat:hover,a.auracle-chat:focus-visible{color:#fff;background:#353632;outline:3px solid #ff8058}
+    </style>
+    <?php
+});

@@ -12,7 +12,10 @@ Use [web.php](../routes/web.php) for exact methods, middleware and throttle sett
 
 | Purpose | Routes |
 | --- | --- |
-| Public pages | `/`, `/register`, `/reset/{token}` |
+| Public pages | `/`, `/register`, `/reset/{token}`, `/privacy`, `/chat` |
+| Conversations | `GET /api/support`, `POST /api/support`, `GET /api/support/{id}`, `POST /api/support/{id}/reply` |
+| Signed-in queues | `GET /api/support/waiting` for the sidebar count and `POST /api/support/{id}/resolve` for the responsible staff role |
+| Branch audit | `GET /api/audit` with optional `actor`, `action`, `date` and `page` filters for administrators |
 | Account | `/api/session`, `/api/register`, `/api/login`, `/api/challenge`, `/api/forgot`, `/api/reset`, `/api/logout` |
 | Profile and directory | `/api/profile`, `/api/photo/{id}`, `/api/overview`, `/api/members`, `/api/members/{id}`, `/api/staff`, `/api/staff/{id}` |
 | Entitlements | `/api/plans`, `/api/plans/{id}`, `/api/members/{id}/subscriptions`, `/api/members/{id}/subscriptions/{subscription}` |
@@ -36,6 +39,12 @@ erDiagram
   MEMBERS ||--o{ VISIT_PASSES : requests
   MEMBERS ||--o{ ATTENDANCE : records
   MEMBERS ||--o{ MEMBER_ALERTS : receives
+  BRANCHES ||--o{ SUPPORT_THREADS : scopes
+  USERS |o--o{ SUPPORT_THREADS : opens
+  SUPPORT_THREADS ||--o{ SUPPORT_MESSAGES : contains
+  USERS |o--o{ SUPPORT_MESSAGES : writes
+  BRANCHES ||--o{ AUDIT_LOGS : scopes
+  USERS |o--o{ AUDIT_LOGS : performs
 ```
 
 - **Account and profile** — Staff and members share the users table. A member record carries the membership number and additional profile fields. Searchable names and protected contact fields have different storage requirements. Back up the application key with the recovery plan.

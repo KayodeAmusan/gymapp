@@ -6,6 +6,7 @@ import "./branding.css";
 import { api } from "./api.js";
 
 import { Brand, Track, Field, Profile, Form, brand } from "./Shared.jsx";
+const VisitorChat = React.lazy(() => import("./Support.jsx"));
 const loadDashboard = () => import("./Dashboard.jsx");
 const Portal = React.lazy(() =>
     loadDashboard().catch(() => ({
@@ -183,6 +184,11 @@ function Auth({ onUser }) {
                         )}
                     </Form>
                     <div className="under">
+                        <a href="/chat" style={{ color: "var(--link)" }}>
+                            Chat with reception
+                        </a>
+                    </div>
+                    <div className="under">
                         {login
                             ? "New to " + brand.name + "? "
                             : join
@@ -228,6 +234,10 @@ function App() {
             fallback={<div className="empty">Opening {brand.name}…</div>}
         >
             <Portal user={user} onUser={set} />
+        </React.Suspense>
+    ) : location.pathname === "/chat" ? (
+        <React.Suspense fallback={<div className="empty">Opening chat…</div>}>
+            <VisitorChat guest />
         </React.Suspense>
     ) : (
         <Auth onUser={set} />

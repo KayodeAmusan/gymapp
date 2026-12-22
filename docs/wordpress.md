@@ -30,3 +30,9 @@ Replace the old rate cards on `membership-packages` with one Shortcode block con
 The feed publishes positive branch 1 rates for enabled or enquiry-only plans. Prices use minor units (100 kobo per naira). Archive a plan to remove it from the feed. Corporate and extra-child examples are for enquiries. Do not collect child details through the adult registration flow.
 
 To verify, compare the public page with the feed after a demo price edit. If the feed is correct but the page is stale, check the shortcode, page cache, HTTPS origin and outbound connectivity from WordPress. Branding refreshes separately on cron.
+
+## Live chat
+
+The theme adds a **Live chat** link through `wp_footer` when **Appearance → Customize → Site Identity → HTTPS portal URL** contains a valid HTTPS origin. After changing domains, update this setting, clear the WordPress page cache and open the link in a private browser. Confirm it opens the new portal’s `/chat` page without a login prompt. If the link is missing, check the active theme, URL and footer hook.
+
+Visitor messages go directly to the portal. WordPress needs no chat credentials or access to the portal database. The existing email enquiry form remains separate. See [support setup and role checks](../README.md#support-and-audit).
