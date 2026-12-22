@@ -146,12 +146,7 @@ class BillingController extends Controller
         $rows = (clone $base)->with(['receipt', 'refunds', 'subscription.plan'])->latest('id')->paginate(20);
         $totals = null;
         if ($u->admin()) {
-            $now = now(DB::table('branches')->find($u->branch_id)->timezone);
-            foreach (['today' => $now->copy()->startOfDay()->utc(), 'month' => $now->copy()->startOfMonth()->utc()] as $period => $start) {
-                $gross = (clone $base)->whereHas('receipt', fn ($q) => $q->where('issued_at', '>=', $start))->sum('amount_minor');
-                $refund = Refund::whereIn('payment_id', (clone $base)->select('id'))->where('created_at', '>=', $start)->sum('amount_minor');
-                $totals[$period] = $gross - $refund;
-            }
+            $totals = (new \App\GymOverview(DB::table('branches')->find($u->branch_id)))->collections();
         }
 
         return compact('rows', 'totals');

@@ -39,7 +39,8 @@ class GymController extends Controller
     {
         $m = $this->member($r->user(), $id)->load(['user', 'subscriptions.plan', 'subscriptions.payments.receipt']);
 
-        return $this->summary($m) + ['email' => $m->user->email, 'phone' => $m->phone, 'email_alerts' => (bool) $m->email_alerts, 'sms_alerts' => (bool) $m->sms_opted_at, 'emergency' => $m->emergency, 'dob' => $m->dob, 'gender' => $m->gender, 'subscriptions' => $m->subscriptions];
+        $extra = $r->user()->role === 'member' ? [] : ['visits' => (new \App\GymOverview(DB::table('branches')->find($r->user()->branch_id)))->visits($m->id)];
+        return $this->summary($m) + $extra + ['email' => $m->user->email, 'phone' => $m->phone, 'email_alerts' => (bool) $m->email_alerts, 'sms_alerts' => (bool) $m->sms_opted_at, 'emergency' => $m->emergency, 'dob' => $m->dob, 'gender' => $m->gender, 'subscriptions' => $m->subscriptions];
     }
 
     public function overview(Request $r)
@@ -48,7 +49,10 @@ class GymController extends Controller
         $b = $u->branch_id;
         $branch = DB::table('branches')->find($b);
         $plans = Plan::whereBranchId($b)->when(! $u->admin(), fn ($q) => $q->whereEnabled(true))->latest('id')->get();
+        $overview = new \App\GymOverview($branch);
         $data = compact('branch', 'plans');
+        $data['as_of'] = now()->toISOString();
+        $data['visits'] = $overview->visits($u->role === 'member' ? $u->member->id : null);
         $data['providers'] = Gateways::options($branch);
         $data['merchant'] = config('billing.merchant');
         if ($u->role === 'member') {
@@ -64,6 +68,8 @@ class GymController extends Controller
         $data['pending'] = (clone $subs)->whereStatus('pending')->count();
         $data['recent'] = $members->with(['user', 'subscriptions.plan'])->latest('id')->limit(6)->get()->map(fn ($m) => $this->summary($m));
         if ($u->admin()) {
+            $data['renewals'] = $overview->renewals();
+            $data['collections'] = $overview->collections();
             $data['activity'] = DB::table('audit_logs')->join('users', 'users.id', '=', 'audit_logs.actor_id')->where('audit_logs.branch_id', $b)->whereNotIn('action', ['login', 'password.reset'])->latest('audit_logs.id')->limit(8)->get(['action', 'subject', 'users.name', 'audit_logs.created_at']);
         }
 

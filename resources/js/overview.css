@@ -1,0 +1,268 @@
+.ovGrid,
+.ovNumbers,
+.ovPerson,
+.ovBars,
+.ovDates {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+}
+.ovGrid {
+    grid-template-columns: minmax(0, 1.65fr) minmax(19rem, 1fr);
+    gap: 1.25rem;
+}
+.ovGrid > div,
+.ovPerson > span {
+    min-width: 0;
+}
+.ovNumbers {
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+}
+.ovNumbers strong,
+.ovMetric {
+    display: block;
+    font-size: clamp(1.45rem, 2vw, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.ovMetric {
+    margin: 0.85rem 0 0.4rem;
+    overflow-wrap: anywhere;
+}
+.ovMetric small {
+    display: inline;
+    font-size: 0.875rem;
+    letter-spacing: 0;
+    font-weight: 500;
+}
+.ovLine,
+.ovHeading,
+.ovSegment,
+.ovTabs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+.ovLine {
+    justify-content: space-between;
+}
+.ovHeading svg {
+    color: var(--link);
+}
+.ovSegment {
+    background: var(--background);
+    border-radius: var(--button-radius);
+    padding: 3px;
+    gap: 0;
+}
+.ov button,
+.ov select,
+.ov input,
+.ovCheck {
+    min-height: 44px;
+}
+.ov select {
+    width: auto;
+    margin: 0;
+    font-size: 0.85rem;
+}
+.ov button:active,
+.ovCheck:active {
+    background-color: color-mix(in srgb, var(--accent) 18%, var(--surface));
+}
+.ovSegment button,
+.ovTabs button {
+    font-size: 0.875rem;
+    padding: 0 0.75rem;
+}
+.ovSegment button[aria-pressed="true"] {
+    background: var(--surface);
+    border-radius: var(--button-radius);
+    box-shadow: 0 1px 4px #0002;
+}
+.ovTabs {
+    margin-top: 0.8rem;
+    border-bottom: 1px solid var(--line);
+}
+.ovTabs button {
+    border-bottom: 3px solid transparent;
+    color: var(--muted);
+}
+.ovTabs button[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--text);
+}
+.ovTabs b,
+.ovInitial {
+    background: var(--background);
+    border-radius: 2rem;
+    padding: 0.15rem 0.5rem;
+}
+.ovTabs button[aria-pressed="true"] b {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+.ovHint,
+.ov small,
+.ovNumbers small {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--muted);
+    font-weight: 400;
+}
+.ovHint {
+    padding: 0.75rem 0;
+}
+.ovPerson {
+    width: 100%;
+    text-align: left;
+    align-items: center;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 0.75rem;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--line);
+    font-size: 0.94rem;
+}
+.ovPerson:hover {
+    background: var(--background);
+}
+.ovPerson small,
+.ovAttempt small,
+.ovNumbers small {
+    display: block;
+    margin-top: 0.15rem;
+}
+.ovPerson span,
+.ovAttempt span {
+    overflow-wrap: anywhere;
+}
+.ovInitial {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: grid;
+    place-items: center;
+    font-size: 0.85rem;
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+.ovEnd {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.ovLate,
+.ovSoon {
+    color: var(--link);
+}
+.ovDates {
+    grid-template-columns: 1fr 1fr auto;
+    align-items: end;
+    margin-top: 0.75rem;
+}
+.ovDates label,
+.ovDates input {
+    min-width: 0;
+    max-width: 100%;
+}
+.ovBars {
+    height: 6.5rem;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    align-items: end;
+    gap: 3px;
+    margin: 0.5rem 0;
+}
+.ovBars div {
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    min-width: 0;
+}
+.ovBars small {
+    height: 1.2rem;
+}
+.ovBars b {
+    font-size: 0.8rem;
+}
+.ovBars i {
+    width: 85%;
+    max-width: 2.5rem;
+    background: var(--accent);
+    border-radius: 0.25rem 0.25rem 0 0;
+}
+.ovAttempt {
+    font-size: 0.875rem;
+    padding: 0.55rem 0;
+    border-top: 1px solid var(--line);
+    font-weight: 600;
+}
+.ovTerm p {
+    margin: 0.75rem 0;
+}
+.ovCheck {
+    width: 100%;
+    margin-bottom: 1rem;
+}
+@media (min-width: 981px) and (max-width: 1180px), (max-width: 650px) {
+    .ovInitial,
+    .ovPerson svg {
+        display: none;
+    }
+    .ovPerson {
+        grid-template-columns: 1fr auto;
+    }
+    .ovEnd small {
+        max-width: 7rem;
+    }
+    .ovNumbers {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .ovDates {
+        grid-template-columns: 1fr 1fr;
+    }
+    .ovTabs button {
+        padding: 0 0.25rem;
+        font-size: 0.81rem;
+        gap: 0.35rem;
+    }
+    .ovTabs {
+        gap: 0.4rem;
+    }
+}
+@media (max-width: 980px) {
+    .ovGrid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+}
+@media (max-width: 420px) {
+    .ovSegment button {
+        padding: 0 0.55rem;
+    }
+    .ovDates {
+        grid-template-columns: 1fr;
+    }
+    .ovPerson {
+        gap: 0.4rem;
+    }
+    .ovEnd small {
+        max-width: 6rem;
+    }
+    .ovTabs b {
+        padding: 0.1rem 0.35rem;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .ov button:active {
+        transform: scale(0.99);
+        transition: transform 90ms ease-out;
+    }
+}
+
+.identity .ovPrivacy {display:flex;align-items:center;min-height:44px;margin-bottom:.25rem;width:fit-content}

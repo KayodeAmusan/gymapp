@@ -158,7 +158,7 @@ class AttendanceController extends Controller
             $query->where('a.result', $r->query('result') === 'admitted' ? '=' : '!=', 'admitted');
         }
         $rows = $query->leftJoin('members as m', 'm.id', '=', 'a.member_id')->leftJoin('users as u', 'u.id', '=', 'm.user_id')->leftJoin('subscriptions as s', 's.id', '=', 'a.subscription_id')->leftJoin('plans as p', 'p.id', '=', 's.plan_id')
-            ->select('a.id', 'a.method', 'a.occurred_at', 'a.result', 'a.remaining', 'm.member_no', 'u.name', 'p.name as plan')->latest('a.id')->paginate(20);
+            ->select('a.id', 'a.method', 'a.occurred_at', 'a.result', 'a.remaining', 'm.member_no', 'u.name', 'p.name as plan')->latest('a.occurred_at')->latest('a.id')->paginate(20);
 
         return compact('zone', 'visits', 'declined', 'rows');
     }

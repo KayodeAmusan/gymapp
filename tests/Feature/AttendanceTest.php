@@ -132,4 +132,26 @@ class AttendanceTest extends TestCase
         $this->visit($code)->assertJsonPath('result','admitted');
         $this->getJson('/api/attendance')->assertJsonPath('rows.total',1);
     }
+
+    public function test_dashboard_scopes_visits_and_renewals(): void
+    {
+        $this->visit()->assertOk();
+        $this->sub->update(['allowed'=>null, 'ends_at'=>now()->addDays(5)]);
+        $this->asUser($this->person);
+        $this->getJson('/api/overview')->assertOk()->assertJsonMissingPath('renewals')
+            ->assertJsonMissingPath('collections')->assertJsonCount(1,'visits.recent')->assertJsonCount(30,'visits.days');
+        $this->asUser($this->desk);
+        $this->getJson('/api/overview')->assertJsonMissingPath('collections')->assertJsonMissingPath('renewals');
+        $this->desk->update(['role'=>'admin']);
+        $this->getJson('/api/overview')->assertJsonPath('renewals.0.id',$this->m->id)->assertJsonPath('collections.today',0);
+        $this->sub->update(['ends_at'=>now()->subHour()]);
+        $this->getJson('/api/overview')->assertJsonCount(1,'renewals');
+        $next=$this->sub->replicate();
+        $next->fill(['starts_at'=>now()->addDay(),'ends_at'=>now()->addMonth()])->save();
+        $this->getJson('/api/overview')->assertJsonCount(0,'renewals');
+        $next->update(['starts_at'=>now()->subMinute()]);
+        $this->getJson('/api/overview')->assertJsonCount(1,'renewals');
+        $this->person->update(['enabled'=>false]);
+        $this->getJson('/api/overview')->assertJsonCount(0,'renewals');
+    }
 }

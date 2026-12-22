@@ -1,3 +1,4 @@
+import { Renewals, Visits, Collections, Term } from "./Overview.jsx";
 import { Bell } from "lucide-react";
 import React, { useState as state, useEffect as effect } from "react";
 
@@ -712,6 +713,13 @@ function History({ m, admin, action, ...tools }) {
 export default function Portal({ user: u, onUser }) {
     const self = u.role === "member",
         admin = ["admin", "super"].includes(u.role);
+    const [renewalFilter, setRenewalFilter] = state({
+        range: 30,
+        from: "",
+        to: "",
+        late: false,
+        page: 0,
+    });
     const [brandSaved, clearSaved] = state(
         !!sessionStorage.getItem("brandSaved"),
     );
@@ -756,6 +764,7 @@ export default function Portal({ user: u, onUser }) {
             .catch((e) => error(e.message));
     }, []);
     function go(p) {
+        if (p === "Overview") refresh((v) => v + 1);
         tab(p);
         select(null);
         dialog(null);
@@ -920,7 +929,7 @@ export default function Portal({ user: u, onUser }) {
                 </nav>
                 <div className="identity">
                     <a
-                        href="/privacy"
+                        href="/privacy" className="ovPrivacy"
                         target="_blank"
                         rel="noopener"
                         style={{
@@ -1055,18 +1064,69 @@ export default function Portal({ user: u, onUser }) {
                             )}
                             {!self && page === "Overview" && (
                                 <>
-                                    <div className="stats">
-                                        {Object.entries(data.metrics).map(
-                                            ([label, n], i) => (
-                                                <article key={label}>
-                                                    {i === 0 && <Track />}
-                                                    <span>{label}</span>
-                                                    <strong>
-                                                        {n.toLocaleString()}
-                                                    </strong>
-                                                </article>
-                                            ),
-                                        )}
+                                    <div className="ovGrid">
+                                        <div>
+                                            {admin && (
+                                                <Renewals
+                                                    data={data}
+                                                    open={open}
+                                                    filter={renewalFilter}
+                                                    setFilter={setRenewalFilter}
+                                                />
+                                            )}
+                                            <div className="ovNumbers">
+                                                {Object.entries(
+                                                    data.metrics,
+                                                ).map(([label, n]) => (
+                                                    <div key={label}>
+                                                        <small>{label}</small>
+                                                        <strong>
+                                                            {n.toLocaleString()}
+                                                        </strong>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <section className="panel ov">
+                                                <div className="ovLine">
+                                                    <h3>
+                                                        {data.pending} pending
+                                                        requests
+                                                    </h3>
+                                                    <button
+                                                        className="text"
+                                                        onClick={() => {
+                                                            status("pending");
+                                                            search("");
+                                                            number(1);
+                                                            go("Members");
+                                                        }}
+                                                    >
+                                                        Review requests{" "}
+                                                        <ArrowRight size={15} />
+                                                    </button>
+                                                </div>
+                                            </section>
+                                        </div>
+                                        <div>
+                                            <button
+                                                className="primary ovCheck"
+                                                onClick={() => go("Attendance")}
+                                            >
+                                                <ScanLine />
+                                                Check in a member
+                                            </button>
+                                            <Visits
+                                                report={data.visits}
+                                                zone={data.branch.timezone}
+                                                go={go}
+                                            />
+                                            {admin && (
+                                                <Collections
+                                                    data={data}
+                                                    go={go}
+                                                />
+                                            )}
+                                        </div>
                                     </div>
                                     <div className="cols">
                                         <section className="panel">
@@ -1087,40 +1147,6 @@ export default function Portal({ user: u, onUser }) {
                                             />
                                         </section>
                                         <div>
-                                            <section className="panel">
-                                                <h3>
-                                                    Visits today ·{" "}
-                                                    {data.today_visits}
-                                                </h3>
-                                                <button
-                                                    className="primary deskshortcut"
-                                                    onClick={() =>
-                                                        go("Attendance")
-                                                    }
-                                                >
-                                                    <ScanLine />
-                                                    Check in a member
-                                                </button>
-                                            </section>
-                                            <section className="panel">
-                                                <h3>Membership requests</h3>
-                                                <p>
-                                                    {data.pending} pending
-                                                    payment
-                                                </p>
-                                                <button
-                                                    className="text"
-                                                    onClick={() => {
-                                                        status("pending");
-                                                        search("");
-                                                        number(1);
-                                                        go("Members");
-                                                    }}
-                                                >
-                                                    Review requests{" "}
-                                                    <ArrowRight size={15} />
-                                                </button>
-                                            </section>
                                             {admin && (
                                                 <section className="panel">
                                                     <h3>Recent activity</h3>
@@ -1235,6 +1261,13 @@ export default function Portal({ user: u, onUser }) {
                             {m && (detail || page === "Overview") && (
                                 <div className="cols">
                                     <div>
+                                        <Term
+                                            m={m}
+                                            data={data}
+                                            self={self}
+                                            go={go}
+                                            order={order}
+                                        />
                                         <section className="pass">
                                             <Track />
                                             <div className="split">
@@ -1250,43 +1283,14 @@ export default function Portal({ user: u, onUser }) {
                                                 </span>
                                             </div>
                                         </section>
-                                        <section className="panel">
-                                            <div className="split">
-                                                <h3>Membership</h3>
-                                                <Status s={m.current?.state} />
-                                            </div>
-                                            {m.current && (
-                                                <p>
-                                                    {m.current.state ===
-                                                    "pending"
-                                                        ? ""
-                                                        : (m.current
-                                                              .remaining ??
-                                                              "Unlimited") +
-                                                          " remaining · "}
-                                                    {m.current.ends_at
-                                                        ? "Ends " +
-                                                          date(
-                                                              m.current.ends_at,
-                                                          )
-                                                        : m.current.state ===
-                                                            "pending"
-                                                          ? "Awaiting payment"
-                                                          : "No expiry"}
-                                                </p>
-                                            )}
-                                            <button
-                                                className="primary"
-                                                onClick={() =>
-                                                    self ? go("Plans") : order()
-                                                }
-                                            >
-                                                {self
-                                                    ? "Browse plans"
-                                                    : "Assign or renew"}
-                                                <ArrowRight />
-                                            </button>
-                                        </section>
+                                        <Visits
+                                            report={
+                                                self ? data.visits : m.visits
+                                            }
+                                            zone={data.branch.timezone}
+                                            go={self ? go : null}
+                                            personal={self}
+                                        />
                                     </div>
                                     <div>
                                         {detail && (

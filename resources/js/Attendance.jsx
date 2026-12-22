@@ -433,7 +433,7 @@ export function Attendance({ self, member, changed }) {
                         </button>
                     </div>
                     <p>
-                        Today · {report.visits} admitted · {report.declined}{" "}
+                        {report.rows.total} matching records · Today · {report.visits} admitted · {report.declined}{" "}
                         declined
                     </p>
                     <div className="visitfilters">

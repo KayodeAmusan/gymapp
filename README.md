@@ -4,7 +4,7 @@
 
 A gym membership portal and companion WordPress website. Members can join online, choose a plan, pay, and show a single-use QR pass at reception. Staff can also register walk-ins, confirm payments, and check people in by name or membership number.
 
-[Setup](#run-locally) · [API and data model](docs/architecture.md) · [Features](#features) · [WordPress](docs/wordpress.md) · [Deployment](docs/deployment.md) · [Testing](#testing)
+[Setup](#run-locally) · [Seed the demo](#seed-the-demo) · [Dashboard](#reading-the-dashboard) · [API and data model](docs/architecture.md) · [Features](#features) · [WordPress](docs/wordpress.md) · [Deployment](docs/deployment.md) · [Testing](#testing)
 
 ![Soho24 Gym website with links to membership and sign-in](docs/images/website.png)
 
@@ -14,6 +14,7 @@ A gym membership portal and companion WordPress website. Members can join online
 
 | Area | What you can do |
 | --- | --- |
+| [Dashboard](#reading-the-dashboard) | Review upcoming renewals, lapsed memberships, visit trends, pending payments and net collections. Members see their own plan and renewal options. |
 | Accounts | Register online or at reception, invite staff, recover passwords, manage access and verify staff sign-ins by email. |
 | Member records | Search by name, member number or exact email. Maintain a private photo, contact details, emergency contact and notification preferences. |
 | Memberships | Create time-based plans and visit packs. Archive plans, request renewals, grant complimentary access, suspend or resume a term, and record reasons for visit adjustments. |
@@ -26,8 +27,17 @@ A gym membership portal and companion WordPress website. Members can join online
 <p align="center">
   <img src="docs/images/registration.png" width="32%" alt="Mobile registration screen">
   &nbsp;&nbsp;
-  <img src="docs/images/membership.png" width="32%" alt="Demo membership showing ten visits remaining and the QR pass button">
+  <img src="docs/images/member-renewal.png" width="32%" alt="Member view showing five days left, renewal price and recent visits">
+  &nbsp;&nbsp;
+  <img src="docs/images/admin-renewals.png" width="32%" alt="Admin dashboard showing upcoming renewals and the Not renewed tab">
 </p>
+
+## Reading the dashboard
+
+- **Administrators** can open a member from **Overview → Renewals**. Upcoming lists the nearest expiries first. The 30-day and 7-day windows include today in the branch timezone. Select **Custom** for an inclusive date range. **Not renewed** starts with all past expiries, most recent first. A scheduled replacement removes the old term from follow-up. A pending payment alone leaves it on the list.
+- **Members** see the expiry time, calendar days remaining and renewal price for an eligible dated plan. An early renewal shows the confirmed next term. Visit passes show their remaining balance and have no fixed renewal date. Renewal requires a request and payment where applicable.
+- **Attendance** counts admissions over 7 or 30 calendar days. Recent attempts include declines. Open **Attendance history** for the full list, date and result filters. Staff can also see recent visits in a member record. Members see only their own attendance.
+- **Net collections** show receipted payments less recorded refunds today and this month. Only administrators see these totals. Reception can check members in and review attendance.
 
 ## Pricing and the public website
 
@@ -35,7 +45,7 @@ Administrators can change a rate in **Plans → Edit price**. New orders use the
 
 Set the HTTPS portal origin in **WordPress → Appearance → Customize → Site Identity**. Place `[auracle_prices]` in a Shortcode block on the `membership-packages` page and exclude that page from full-page caching. WordPress reads branch 1 from `GET /api/prices` on each page render. [WordPress setup and troubleshooting](docs/wordpress.md) covers the feed and fallback.
 
-For a fresh **local or testing** database, run `php artisan db:seed --class=DemoPricingSeeder` after migration. The [sample catalogue](database/seeders/DemoPricingSeeder.php) requires an empty branch 1 and creates prices only. Amounts below are in naira.
+For prices alone, run `php artisan db:seed --class=DemoPricingSeeder` after migration on a fresh **local or testing** database. For a populated dashboard, [seed the demo](#seed-the-demo) instead. The [sample catalogue](database/seeders/DemoPricingSeeder.php) requires an empty branch 1 and creates prices only. Amounts below are in naira.
 
 | Term | Single | Couples | Family | Extra child, enquiry only |
 | --- | ---: | ---: | ---: | ---: |
@@ -91,6 +101,28 @@ php artisan serve --host=127.0.0.1 --port=8000
 Open [the local portal](http://127.0.0.1:8000/) and sign in with the owner you just created. The owner command prompts for a name, email and password. The default local mail transport writes staff codes and password links to `storage/logs/laravel.log`. Keep that file private. Use [registration](http://127.0.0.1:8000/register) in a separate browser profile to try the member experience.
 
 **No default passwords or live accounts are included.** The example configuration keeps payment providers and membership alerts disabled. For a new installation, choose `GYM_BRANCH`, `GYM_TIMEZONE` and `GYM_CURRENCY` before migration. The defaults are Main branch, Africa/Lagos and NGN.
+
+## Seed the demo
+
+Use a dedicated local database with `APP_ENV=local`, NGN as the branch currency and the example mail and payment settings. Follow [Run locally](#run-locally) through `php artisan auracle:owner`. Before registering members, run this command in the project root. If the development server is running, use another terminal.
+
+```sh
+php artisan db:seed --class=DemoDashboardSeeder
+```
+
+Enter a new 12–72 character password at the hidden prompt. The [dashboard seeder](database/seeders/DemoDashboardSeeder.php) creates the 20 sample prices if the catalogue is empty. It also works with the original [pricing seeder](database/seeders/DemoPricingSeeder.php) already installed. It generates fictional records locally without contacting a payment provider or sending notifications.
+
+| Check immediately after seeding | Expected result |
+| --- | --- |
+| Owner → Overview | 35 members, including 24 active, 4 expired, 2 suspended and 5 pending |
+| Renewals → Upcoming | 7 due in the 30-day window, including 1 in the 7-day window |
+| Renewals → Not renewed | 4 lapsed memberships across all dates. Use Custom to narrow the list. |
+| Attendance | 490 attempts, including 488 admissions and 2 declines |
+| Payments | 30 simulated cash or transfer payments with receipts |
+
+Sign in at [the local portal](http://127.0.0.1:8000/) with the owner account you created. In a separate browser profile, sign in as **`monthly@example.invalid`** using the password from the seeder prompt. This member has 17 admissions and a one-month plan expiring in five days. Check that **Renew** opens the matching plan and that the owner sees the same expiry. All dates move with the seeding date. The screenshots show an example deployment.
+
+The command refuses production and databases with members or attendance. To repeat the walkthrough from scratch, point your local environment at another empty database, clear cached configuration with `php artisan config:clear`, run migrations, create the owner and seed again. Keep the existing database and its application key intact.
 
 ### Try a complete visit
 
