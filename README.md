@@ -1,5 +1,7 @@
 # Auracle Gym
 
+[![Portal and theme checks](https://github.com/KayodeAmusan/gymapp/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/KayodeAmusan/gymapp/actions/workflows/checks.yml)
+
 A gym membership portal and companion WordPress website. Members can join online, choose a plan, pay, and show a single-use QR pass at reception. Staff can also register walk-ins, confirm payments, and check people in by name or membership number.
 
 [Setup](#run-locally) · [API and data model](docs/architecture.md) · [Features](#features) · [WordPress](docs/wordpress.md) · [Deployment](docs/deployment.md) · [Testing](#testing)
@@ -40,7 +42,7 @@ The WordPress administrator is a separate account. WordPress does not need acces
 
 ## Run locally
 
-Use PHP 8.2 or a compatible newer version, Composer 2, Node.js 22.18 or compatible, and npm. Enable PDO SQLite, mbstring, OpenSSL, fileinfo, XML, cURL and GD with WebP support. Use PDO MySQL for a MySQL installation.
+Use PHP 8.2 or a compatible newer version, Composer 2, Node.js 22.18 or compatible, and npm. Enable PDO SQLite, mbstring, OpenSSL, fileinfo, XML, cURL and GD with WebP support. Use PDO MySQL for a MySQL installation. Enable PHP ZIP or install an unzip utility so Composer can install the locked release archives efficiently.
 
 The following commands use a POSIX shell or Git Bash and an empty local SQLite database.
 
