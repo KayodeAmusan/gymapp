@@ -39,3 +39,7 @@ Before changing merchant keys, clear open checkouts and reconcile outstanding ev
 - [Flutterwave hosted checkout](https://developer.flutterwave.com/docs/collections-inflow/flutterwave-standard)
 - [Flutterwave verification by reference](https://developer.flutterwave.com/api/transactions/verify-transaction-with-tx-ref)
 - [Flutterwave v3 webhooks](https://developer.flutterwave.com/docs/webhooks)
+
+## Flutterwave testing
+
+The Standard integration uses the server secret key. It does not require a public or encryption key in the browser. A test secret enables the test checkout notice and permits the sandbox checkout host. Keep credentials out of Git and use an independent webhook hash. Confirm that a verified test transaction creates one receipt and that repeating the callback leaves the receipt count unchanged.

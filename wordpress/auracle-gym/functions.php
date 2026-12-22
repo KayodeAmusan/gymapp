@@ -141,13 +141,7 @@ add_filter('document_title_parts', function ($parts) {
     return $parts;
 });
 add_filter('get_site_icon_url', function ($url) {
-    return auracle_identity()['favicon'] ?: $url;
-});
-add_action('wp_head', function () {
-    $icon = auracle_identity()['favicon'];
-    if ($icon && ! get_option('site_icon')) {
-        echo '<link rel="icon" href="'.esc_url($icon).'">';
-    }
+    return auracle_identity()['favicon'] ?: ($url ?: get_template_directory_uri().'/auracle-icon.png');
 });
 
 // Never make the visitor wait for the portal API.
@@ -181,3 +175,5 @@ add_filter('the_content', function ($html) {
     }
     return $tags->get_updated_html();
 }, 12);
+
+require_once __DIR__.'/pricing.php';

@@ -27,7 +27,7 @@ class PortalTest extends TestCase
     {
         $pw = bin2hex(random_bytes(10));
 
-        return ['name' => 'A Member', 'phone' => '+234 123456789', 'emergency' => 'Contact 12345678', 'email' => 'member@example.org', 'password' => $pw, 'password_confirmation' => $pw, 'role' => 'super'];
+        return ['adult'=>true, 'privacy_seen'=>true, 'name' => 'A Member', 'phone' => '+234 123456789', 'emergency' => 'Contact 12345678', 'email' => 'member@example.org', 'password' => $pw, 'password_confirmation' => $pw, 'role' => 'super'];
     }
 
     private function setupMember()

@@ -17,3 +17,7 @@ The public endpoint /api/branding exposes the design and contact settings. It ex
 ## WordPress
 
 [Install the companion theme](wordpress.md) and set the HTTPS portal URL. WordPress reads the public branding endpoint on a background schedule. Allow five minutes plus the next cron run for changes. The last successful result may be reused for up to a day. A portal cover image overrides the theme hero. The website keeps its own typography and red navigation styling. Review changes in both interfaces.
+
+## Browser icons
+
+Portal pages use the uploaded favicon or the bundled PNG. The theme prefers the portal favicon, then the WordPress Site Icon, then its bundled PNG. Allow for the branding refresh interval and browser icon caching. The portal also ships a multiresolution favicon.ico for clients that request it directly.

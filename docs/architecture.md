@@ -4,7 +4,7 @@
 
 The React app runs on the portal origin and uses Laravel's web session. The sign-in page includes a guest CSRF token. Returning users load session state through `GET /api/session`. The client in [api.js](../resources/js/api.js) sends the CSRF header, refreshes the token from responses and returns to sign-in on an expired session. The dashboard is a separate JavaScript chunk. Camera decoding loads on demand.
 
-Production staff sign-in requires a password followed by an emailed code. Account status, role and branch permissions are checked on the server. The API is designed for this first-party client. The public website only needs the branding endpoint and links to the portal.
+Production staff sign-in requires a password followed by an emailed code. Account status, role and branch permissions are checked on the server. The API is designed for this first-party client. The public website reads public branding and prices and links visitors to the portal.
 
 ## Route map
 

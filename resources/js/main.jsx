@@ -91,6 +91,19 @@ function Auth({ onUser }) {
                     <Brand />
                     <h1>{title}</h1>
                     <p>{sub}</p>
+                    <p>
+                        <small>
+                            Demo · Fictional details only ·{" "}
+                            <a
+                                href="/privacy"
+                                target="_blank"
+                                rel="noopener"
+                                style={{ textDecoration: "underline" }}
+                            >
+                                Privacy &amp; help
+                            </a>
+                        </small>
+                    </p>
                     {note && <p className="note">{note}</p>}
                     <Form
                         key={mode}

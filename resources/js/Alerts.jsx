@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { api } from "./api.js";
 import { Mail, MessageSquare, Check } from "lucide-react";
 export function ContactOptions({ member, staff }) {
-    const [email, setEmail] = useState(member.email_alerts ?? true),
+    const [email, setEmail] = useState(member.email_alerts ?? false),
         [sms, setSms] = useState(member.sms_alerts ?? false);
     return (
         <fieldset className="preferences">
@@ -19,7 +19,7 @@ export function ContactOptions({ member, staff }) {
                     checked={email}
                     onChange={(e) => setEmail(e.target.checked)}
                 />
-                Email updates
+                {staff ? "Member agreed to email updates" : "Email updates"}
             </label>
             <label className="check">
                 <input

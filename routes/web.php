@@ -9,7 +9,9 @@ use App\Http\Controllers\GymController as Gym;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/brand-images/{id}', [BrandController::class, 'image'])->where('id', '[a-f0-9-]{36}\.webp');
+Route::get('/api/prices', [Gym::class, 'prices']);
 Route::get('/api/branding', [BrandController::class, 'show']);
+Route::view('/privacy', 'privacy');
 Route::view('/', 'portal')->name('login');
 Route::view('/register', 'portal');
 Route::view('/reset/{token}', 'portal')->name('password.reset');
@@ -45,6 +47,7 @@ Route::prefix('api')->group(function () {
         Route::get('members/{id}', [Gym::class, 'detail']);
         Route::post('members', [Account::class, 'walkin'])->middleware('throttle:20,1');
         Route::post('plans', [Gym::class, 'plan']);
+        Route::patch('plans/{id}/price', [Gym::class, 'reprice']);
         Route::patch('plans/{id}', [Gym::class, 'toggle']);
         Route::post('members/{id}/subscriptions', [Gym::class, 'subscribe']);
         Route::patch('members/{id}/subscriptions/{subscription}', [Gym::class, 'amend']);

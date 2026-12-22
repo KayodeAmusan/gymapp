@@ -41,7 +41,11 @@ class Gateways
         ]) : $this->client($g)->post('https://api.flutterwave.com/v3/payments', [
             'customer' => ['email' => $email], 'tx_ref' => $payment->reference, 'amount' => number_format($payment->amount_minor / 100, 2, '.', ''), 'currency' => $payment->currency, 'redirect_url' => $callback]);
         $url = $response->json($ps ? 'data.authorization_url' : 'data.link');
-        if (! $response->successful() || $response->json('status') !== ($ps ? true : 'success') || ! is_string($url) || ! filter_var($url, FILTER_VALIDATE_URL) || parse_url($url, PHP_URL_SCHEME) !== 'https' || parse_url($url, PHP_URL_HOST) !== ($ps ? 'checkout.paystack.com' : 'checkout.flutterwave.com')) {
+        $hosts = $ps ? ['checkout.paystack.com'] : ['checkout.flutterwave.com'];
+        if (!$ps && str_starts_with((string) config('billing.flutterwave.key'), 'FLWSECK_TEST-')) {
+            $hosts[] = 'checkout-v2.dev-flutterwave.com';
+        }
+        if (! $response->successful() || $response->json('status') !== ($ps ? true : 'success') || ! is_string($url) || ! filter_var($url, FILTER_VALIDATE_URL) || parse_url($url, PHP_URL_SCHEME) !== 'https' || !in_array(parse_url($url, PHP_URL_HOST), $hosts, true) || parse_url($url, PHP_URL_USER) !== null || parse_url($url, PHP_URL_PORT) !== null) {
             throw new RuntimeException('Invalid checkout response.');
         }
 

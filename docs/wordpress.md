@@ -22,3 +22,11 @@ Install WordPress separately with its own database and database user. Use a curr
 For buttons inside page content, use links to `/register/` and `/member-login/`. The theme renders them as absolute portal links. WordPress generates other internal links from its configured URL. Preview a domain move using [the migration checklist](deployment.md#changing-domains).
 
 The portal owns membership and financial records. Public branding comes from `GET /api/branding`. Its cached response can remain visible for five minutes plus the next cron run. The theme can fall back to the previous response for a day. Clear any separate page cache when testing updates.
+
+## Live prices
+
+Replace the old rate cards on `membership-packages` with one Shortcode block containing `[auracle_prices]`. Publish and exclude the page from WordPress and CDN page caches. The theme fetches the configured portal's `/api/prices` on each render. The request allows four seconds and follows no redirects. If it fails or returns no rates, visitors see a reception link.
+
+The feed publishes positive branch 1 rates for enabled or enquiry-only plans. Prices use minor units (100 kobo per naira). Archive a plan to remove it from the feed. Corporate and extra-child examples are for enquiries. Do not collect child details through the adult registration flow.
+
+To verify, compare the public page with the feed after a demo price edit. If the feed is correct but the page is stale, check the shortcode, page cache, HTTPS origin and outbound connectivity from WordPress. Branding refreshes separately on cron.

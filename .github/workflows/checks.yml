@@ -42,3 +42,4 @@ jobs:
           php vendor/bin/phpunit
           php -l wordpress/auracle-gym/functions.php
           php -l wordpress/auracle-gym/index.php
+          php -l wordpress/auracle-gym/pricing.php

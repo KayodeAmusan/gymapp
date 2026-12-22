@@ -29,7 +29,35 @@ A gym membership portal and companion WordPress website. Members can join online
   <img src="docs/images/membership.png" width="32%" alt="Demo membership showing ten visits remaining and the QR pass button">
 </p>
 
-### Who can do what?
+## Pricing and the public website
+
+Administrators can change a rate in **Plans → Edit price**. New orders use the revised rate. Existing subscriptions and pending payments retain their original price. A conflicting edit returns HTTP 409. Refresh the plan before trying again.
+
+Set the HTTPS portal origin in **WordPress → Appearance → Customize → Site Identity**. Place `[auracle_prices]` in a Shortcode block on the `membership-packages` page and exclude that page from full-page caching. WordPress reads branch 1 from `GET /api/prices` on each page render. [WordPress setup and troubleshooting](docs/wordpress.md) covers the feed and fallback.
+
+For a fresh **local or testing** database, run `php artisan db:seed --class=DemoPricingSeeder` after migration. The [sample catalogue](database/seeders/DemoPricingSeeder.php) requires an empty branch 1 and creates prices only. Amounts below are in naira.
+
+| Term | Single | Couples | Family | Extra child, enquiry only |
+| --- | ---: | ---: | ---: | ---: |
+| 1 month | 50,000 | 60,000 | 70,000 | 40,000 |
+| 3 months | 90,000 | 100,000 | 200,000 | 50,000 |
+| 6 months | 100,000 | 200,000 | 350,000 | 70,000 |
+| 1 year | 200,000 | 300,000 | 450,000 | 100,000 |
+| Corporate annual, minimum 8, enquiry only | 100,000 | 200,000 | 300,000 | — |
+
+An adult walk-in costs ₦4,000 for one visit. The example has 13 selectable options and seven enquiry-only rates. Registration is restricted to adults.
+
+## Configuration for this release
+
+| Area | Setup |
+| --- | --- |
+| Upgrade | Back up the database, preserve `APP_KEY`, run `php artisan migrate --force` and rebuild with `npm ci` and `npm run build`. Deploy the updated theme and public files, then refresh Laravel configuration and views. See [deployment](docs/deployment.md). |
+| Staff access | Use `STAFF_EMAIL_OTP=false` only in an isolated non-production demo with fictional data. Production enforces email codes. Set `MAIL_MAILER=smtp`, host, port, credentials and sender, restore `STAFF_EMAIL_OTP=true`, refresh configuration and verify delivery before launch. |
+| Privacy | Review [the preview notice](resources/views/privacy.blade.php) at `/privacy`. Confirm the operator, support address, purposes, retention and rights process before accepting real data. Registration and reception require adult confirmation and notice acknowledgement. Emergency contact is optional. Email and SMS updates require separate choices. The preview is not a compliance certification. |
+| Payments | For Flutterwave v3 test checkout set `FLUTTERWAVE_ENABLED=true`, a test `FLUTTERWAVE_SECRET_KEY` and a separate `FLUTTERWAVE_SECRET_HASH`. Enable the provider for the branch and configure `/hooks/flutterwave`. [Payment setup](docs/payments.md) covers verification and Paystack. |
+| Branding | Both sites include a matching default icon. Upload a favicon in [portal branding](docs/branding.md) to replace it across both sites. Copy `public/auracle-icon.png` and `public/favicon.ico` to the portal document root when deploying manually. |
+
+## Who can do what?
 
 | Role | Typical tasks |
 | --- | --- |
@@ -76,7 +104,7 @@ Open [the local portal](http://127.0.0.1:8000/) and sign in with the owner you j
 ```mermaid
 flowchart LR
   Visitor --> WP[WordPress website]
-  WP -->|Public branding| Portal[Laravel portal]
+  WP -->|Public branding and prices| Portal[Laravel portal]
   WP -->|Join or sign in| UI[React interface]
   Member --> UI
   Staff --> UI
@@ -118,7 +146,7 @@ Follow [the deployment guide](docs/deployment.md) for shared hosting, cron, back
 
 - Check-in requires a connection to the portal. RFID, automatic door control and offline admission are outside this release.
 - Recording a refund documents a completed action. It does not send money or revoke access.
-- Website prices and the sample timetable are editorial content. The portal manages actual plans and entitlements. The enquiry form opens the visitor's mail application.
+- The portal supplies website prices. The sample timetable remains editorial content. The enquiry form opens the visitor's mail application.
 - The included tests do not establish live payment settlement, email delivery, SMS delivery or physical camera compatibility.
 
 See [third-party credits](docs/credits.md) for the website design, fonts, imagery and dependency notices.

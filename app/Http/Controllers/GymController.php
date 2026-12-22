@@ -103,6 +103,47 @@ class GymController extends Controller
         return $query->latest('id')->paginate(15)->through(fn ($m) => $this->summary($m));
     }
 
+    public function prices()
+    {
+        $plans = Plan::whereBranchId(1)->where('price_minor', '>', 0)
+            ->where(fn ($q) => $q->whereEnabled(true)->orWhere('enquiry_only', true))
+            ->orderBy('name')
+            ->get(['name', 'kind', 'unit', 'duration', 'visit_limit', 'price_minor', 'currency', 'enquiry_only']);
+
+        return response()->json(['plans' => $plans])->header('Cache-Control', 'no-store');
+    }
+
+    public function reprice(Request $r, $id)
+    {
+        $u = $r->user();
+        abort_unless($u->admin(), 403);
+        $r->validate(['price_minor' => 'required|integer|min:1|max:99999999999', 'previous_price' => 'required|integer|min:0']);
+
+        return DB::transaction(function () use ($r, $id, $u) {
+            DB::table('branches')->lockForUpdate()->find($u->branch_id);
+            $p = Plan::whereBranchId($u->branch_id)->lockForUpdate()->findOrFail($id);
+            abort_if((!$p->enabled && !$p->enquiry_only) || $p->price_minor !== $r->integer('previous_price'), 409, 'Plan changed. Refresh before editing.');
+            $amount = $r->integer('price_minor');
+            if ($amount === $p->price_minor) {
+                return $p;
+            }
+            $old = $p->price_minor;
+            $next = $p;
+            // Existing orders retain their original plan, including pending checkout prices.
+            if ($p->enabled || Subscription::wherePlanId($p->id)->exists()) {
+                $next = $p->replicate();
+                $next->original_plan_id = $p->original_plan_id ?? $p->id;
+                $p->update(['enabled' => false, 'enquiry_only' => false]);
+            }
+            $next->price_minor = $amount;
+            $next->save();
+            Audit::record($u, 'plan.repriced', "plan:$next->id", ['previous_id' => $p->id, 'from' => $old, 'to' => $amount]);
+
+            return $next;
+        });
+    }
+
+
     public function plan(Request $r)
     {
         $u = $r->user();
@@ -111,7 +152,7 @@ class GymController extends Controller
 
         return DB::transaction(function () use ($data, $u) {
             $branch = DB::table('branches')->lockForUpdate()->find($u->branch_id);
-            abort_if(Plan::whereBranchId($branch->id)->whereEnabled(true)->whereName($data['name'])->exists(), 422, 'Archive the existing plan first.');
+            abort_if(Plan::whereBranchId($branch->id)->where(fn ($q) => $q->whereEnabled(true)->orWhere('enquiry_only', true))->whereName($data['name'])->exists(), 422, 'Archive the existing plan first.');
             $plan = Plan::create($data + ['currency' => $branch->currency, 'branch_id' => $branch->id]);
             Audit::record($u, 'plan.created', "plan:$plan->id");
 
@@ -126,7 +167,7 @@ class GymController extends Controller
 
         return DB::transaction(function () use ($u, $id) {
             $p = Plan::whereBranchId($u->branch_id)->lockForUpdate()->findOrFail($id);
-            $p->update(['enabled' => false]);
+            $p->update(['enabled' => false, 'enquiry_only' => false]);
             Audit::record($u, 'plan.archived', "plan:$id");
 
             return $p;
@@ -148,7 +189,7 @@ class GymController extends Controller
             abort_if(($last === null) !== ($kind === 'new'), 422, 'Choose a valid change type.');
             if ($last) {
                 abort_if($last->state === 'suspended' || $last->state === 'scheduled', 409, 'Resolve the suspended or scheduled plan first.');
-                abort_if(($last->plan_id === $p->id) !== ($kind === 'renew'), 422, 'Renew the same plan or select a different plan.');
+                abort_if((($last->plan->original_plan_id ?? $last->plan_id) === ($p->original_plan_id ?? $p->id)) !== ($kind === 'renew'), 422, 'Renew the same plan or select a different plan.');
             }
             $free = $p->price_minor === 0;
             abort_if($free && ! $u->admin(), 403, 'Only an administrator can grant a complimentary plan.');

@@ -30,7 +30,7 @@ class AlertTest extends TestCase
     private function signup($consent = true)
     {
         $pw = bin2hex(random_bytes(16));
-        $this->postJson('/api/register', ['email' => 'member@example.org', 'password' => $pw, 'password_confirmation' => $pw, 'phone' => '0801 222 3333', 'name' => 'Example', 'emergency' => 'Test 12345678', 'sms_alerts' => $consent])->assertOk();
+        $this->postJson('/api/register', ['adult'=>true, 'privacy_seen'=>true, 'email_alerts'=>true, 'email' => 'member@example.org', 'password' => $pw, 'password_confirmation' => $pw, 'phone' => '0801 222 3333', 'name' => 'Example', 'emergency' => 'Test 12345678', 'sms_alerts' => $consent])->assertOk();
 
         return Member::first();
     }

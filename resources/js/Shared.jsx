@@ -120,6 +120,48 @@ function Field({
 function Profile({ member = {}, edit = false, staff = false }) {
     return (
         <>
+            {!edit && (
+                <fieldset className="preferences">
+                    <legend>Adults only · 18+</legend>
+                    <label className="check">
+                        <input
+                            name="adult"
+                            type="checkbox"
+                            required
+                            value="1"
+                        />
+                        {staff
+                            ? "I have checked that the member is at least 18."
+                            : "I am at least 18 years old."}
+                    </label>
+                    <label className="check">
+                        <input
+                            name="privacy_seen"
+                            type="checkbox"
+                            required
+                            value="1"
+                        />
+                        <span>
+                            {staff
+                                ? "I provided the member with the "
+                                : "I have seen the "}
+                            <a
+                                href="/privacy"
+                                target="_blank"
+                                rel="noopener"
+                                style={{ textDecoration: "underline" }}
+                            >
+                                privacy notice
+                            </a>
+                            .
+                        </span>
+                    </label>
+                    <small>
+                        Preview only. Use fictional details. Do not enter health
+                        information or biometric data.
+                    </small>
+                </fieldset>
+            )}
             <Field
                 title="Full name"
                 name="name"
@@ -141,35 +183,38 @@ function Profile({ member = {}, edit = false, staff = false }) {
                 type="tel"
             />
             <Field
-                title="Emergency contact"
-                placeholder="Name and phone"
+                title="Emergency contact (optional)"
+                required={false}
+                placeholder="Only with their permission"
                 name="emergency"
                 value={member.emergency}
             />
             <ContactOptions member={member} staff={staff} />
-            <details>
-                <summary>Optional profile details</summary>
-                <Field
-                    title="Date of birth"
-                    name="dob"
-                    type="date"
-                    required={false}
-                    value={member.dob}
-                />
-                <Field
-                    title="Gender"
-                    name="gender"
-                    required={false}
-                    value={member.gender}
-                />
-                <Field
-                    title="Photo · up to 2 MB"
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    name="photo"
-                    required={false}
-                />
-            </details>
+            {edit && (
+                <details>
+                    <summary>Optional profile details</summary>
+                    <Field
+                        title="Date of birth"
+                        name="dob"
+                        type="date"
+                        required={false}
+                        value={member.dob}
+                    />
+                    <Field
+                        title="Gender"
+                        name="gender"
+                        required={false}
+                        value={member.gender}
+                    />
+                    <Field
+                        title="Photo · up to 2 MB"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        name="photo"
+                        required={false}
+                    />
+                </details>
+            )}
         </>
     );
 }

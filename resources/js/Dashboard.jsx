@@ -152,7 +152,12 @@ function Order({ m, plans, save, choice, admin }) {
     );
     const [id, set] = state(choice || plans[0]?.id);
     const p = plans.find((x) => x.id === +id);
-    const kind = !last ? "new" : last.plan_id == id ? "renew" : "";
+    const kind = !last
+        ? "new"
+        : (last.plan?.original_plan_id ?? last.plan_id) ==
+            (p?.original_plan_id ?? id)
+          ? "renew"
+          : "";
     if (!p) return <Empty text="No eligible plans available" />;
     if (m.subscriptions.some((s) => s.state === "pending"))
         return (
@@ -289,6 +294,14 @@ function PayTools({ sub: s, data, self, pop, save, reload }) {
                 </p>
             )}
             <div className="actions">
+                {data.providers.includes("flutterwave") &&
+                    window.gymTestCheckout && (
+                        <p role="note">
+                            Flutterwave test mode. Use test payment details
+                            only. No real payment is collected. Your email and
+                            order details go to Flutterwave.
+                        </p>
+                    )}
                 {data.providers
                     .filter((g) => !pending || pending.provider === g)
                     .map((g) => (
@@ -906,6 +919,17 @@ export default function Portal({ user: u, onUser }) {
                     ))}
                 </nav>
                 <div className="identity">
+                    <a
+                        href="/privacy"
+                        target="_blank"
+                        rel="noopener"
+                        style={{
+                            color: "inherit",
+                            textDecoration: "underline",
+                        }}
+                    >
+                        Privacy &amp; help
+                    </a>
                     <b>{u.name}</b>
                     <small>{roles[u.role]}</small>
                     <button
@@ -1328,29 +1352,111 @@ export default function Portal({ user: u, onUser }) {
                                                     s={
                                                         p.enabled
                                                             ? "available"
-                                                            : "archived"
+                                                            : p.enquiry_only
+                                                              ? "enquiry only"
+                                                              : "archived"
                                                     }
                                                 />
                                             </div>
                                             <h2>{p.name}</h2>
                                             <p>{terms(p)}</p>
                                             <h3>{price(p)}</h3>
-                                            {admin && p.enabled && (
-                                                <button
-                                                    className="secondary"
-                                                    onClick={() =>
-                                                        confirm(
-                                                            "Archive " +
-                                                                p.name +
-                                                                "?",
-                                                            "plans/" + p.id,
-                                                            {},
-                                                        )
-                                                    }
-                                                >
-                                                    Archive plan
-                                                </button>
-                                            )}
+                                            {admin &&
+                                                (p.enabled ||
+                                                    !!p.enquiry_only) && (
+                                                    <button
+                                                        className="secondary"
+                                                        onClick={() =>
+                                                            pop(
+                                                                "Edit price",
+                                                                <Form
+                                                                    submit="Save price"
+                                                                    save={(
+                                                                        fd,
+                                                                    ) =>
+                                                                        save(
+                                                                            "plans/" +
+                                                                                p.id +
+                                                                                "/price",
+                                                                            {
+                                                                                previous_price:
+                                                                                    p.price_minor,
+                                                                                price_minor:
+                                                                                    Math.round(
+                                                                                        Number(
+                                                                                            fd.get(
+                                                                                                "price",
+                                                                                            ),
+                                                                                        ) *
+                                                                                            100,
+                                                                                    ),
+                                                                            },
+                                                                            "PATCH",
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <p>
+                                                                        {p.name}{" "}
+                                                                        Â·{" "}
+                                                                        {terms(
+                                                                            p,
+                                                                        )}
+                                                                    </p>
+                                                                    <Field
+                                                                        title={
+                                                                            "New price (" +
+                                                                            p.currency +
+                                                                            ")"
+                                                                        }
+                                                                        name="price"
+                                                                        type="number"
+                                                                        min="0.01"
+                                                                        max="999999999.99"
+                                                                        step="0.01"
+                                                                        value={
+                                                                            p.price_minor /
+                                                                            100
+                                                                        }
+                                                                    />
+                                                                    <p>
+                                                                        The new
+                                                                        price
+                                                                        applies
+                                                                        to new
+                                                                        requests.
+                                                                        Existing
+                                                                        orders
+                                                                        keep
+                                                                        their
+                                                                        original
+                                                                        price.
+                                                                    </p>
+                                                                </Form>,
+                                                            )
+                                                        }
+                                                    >
+                                                        Edit price
+                                                    </button>
+                                                )}
+
+                                            {admin &&
+                                                (p.enabled ||
+                                                    !!p.enquiry_only) && (
+                                                    <button
+                                                        className="secondary"
+                                                        onClick={() =>
+                                                            confirm(
+                                                                "Archive " +
+                                                                    p.name +
+                                                                    "?",
+                                                                "plans/" + p.id,
+                                                                {},
+                                                            )
+                                                        }
+                                                    >
+                                                        Archive plan
+                                                    </button>
+                                                )}
                                             {self &&
                                                 (p.price_minor ? (
                                                     <button

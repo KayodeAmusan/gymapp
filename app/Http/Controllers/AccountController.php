@@ -55,6 +55,7 @@ class AccountController extends Controller
             throw ValidationException::withMessages(['email' => 'Check your email and password.']);
         }
         RateLimiter::clear($lookup);
+        $r->session()->forget('challenge');
         if ($u->role !== 'member' && (config('gym.staff_otp') || app()->isProduction())) {
             $code = (string) random_int(100000, 999999);
             $r->session()->regenerate();
@@ -113,11 +114,16 @@ class AccountController extends Controller
 
     private function fields(Request $r)
     {
-        return $r->validate(['email_alerts' => 'sometimes|boolean', 'sms_alerts' => 'sometimes|boolean', 'name' => 'required|string|max:160', 'phone' => ['required', 'regex:/^[+0-9 ()-]{7,25}$/', 'regex:/[0-9].*[0-9].*[0-9].*[0-9].*[0-9].*[0-9].*[0-9]/'], 'emergency' => 'required|string|min:5|max:200', 'gender' => 'nullable|string|max:40', 'dob' => 'nullable|date_format:Y-m-d|before:today', 'photo' => 'nullable|image|mimes:jpeg,png,webp|max:2048|dimensions:max_width=4096,max_height=4096']);
+        return $r->validate(['email_alerts' => 'sometimes|boolean', 'sms_alerts' => 'sometimes|boolean', 'name' => 'required|string|max:160', 'phone' => ['required', 'regex:/^[+0-9 ()-]{7,25}$/', 'regex:/[0-9].*[0-9].*[0-9].*[0-9].*[0-9].*[0-9].*[0-9]/'], 'emergency' => 'nullable|string|min:5|max:200', 'gender' => 'nullable|string|max:40', 'dob' => 'nullable|date_format:Y-m-d|before_or_equal:'.now('Africa/Lagos')->subYears(18)->toDateString(), 'photo' => 'nullable|image|mimes:jpeg,png,webp|max:2048|dimensions:max_width=4096,max_height=4096']);
     }
 
     private function saveMember(Request $r, User $u, Member $member, array $fields)
     {
+        $new = !$member->exists;
+        $previous = [$member->email_alerts, (bool) $member->sms_opted_at];
+        if ($new) {
+            $fields['email_alerts'] = $r->boolean('email_alerts');
+        }
         $old = $member->photo;
         $u->update(['name' => $fields['name']]);
         unset($fields['name'],$fields['photo']);
@@ -140,6 +146,14 @@ class AccountController extends Controller
         }
         unset($fields['sms_alerts']);
         $member->fill($fields)->save();
+        $choices = [(bool) $member->email_alerts, (bool) $member->sms_opted_at];
+        if ($new || $choices !== [(bool) $previous[0], $previous[1]]) {
+            Audit::record($r->user() ?? $u, $new ? 'privacy.notice' : 'alerts.preferences', "member:$member->id", [
+                'version' => 'NG-preview-1', 'adult_confirmed' => $new ? true : null,
+                'email_updates' => $choices[0], 'sms_updates' => $choices[1],
+                'source' => $new ? ($r->user() ? 'reception' : 'registration') : 'profile',
+            ]);
+        }
 
         return $member;
     }
@@ -147,6 +161,9 @@ class AccountController extends Controller
     private function create(Request $r, $actor = null, $role = 'member')
     {
         $r->validate(['name' => 'required|string|max:160', 'email' => 'required|email|max:254', 'password' => $actor ? 'prohibited' : 'required|string|min:12|max:72|confirmed']);
+        if ($role === 'member') {
+            $r->validate(['adult' => 'required|accepted', 'privacy_seen' => 'required|accepted']);
+        }
         $fields = $role === 'member' ? $this->fields($r) : [];
         if (User::whereEmailLookup(User::lookup($r->email))->exists()) {
             abort(422, 'Email already registered. Try password recovery.');

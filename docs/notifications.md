@@ -33,7 +33,7 @@ Keep the existing payment queue worker running. The scheduler processes up to 50
 
 ## Operating rules
 
-- Email membership updates are selected by default in member profiles. SMS requires explicit opt-in. Existing members start with SMS off. Reception should obtain agreement before enabling it for a walk-in. Members can change both in Profile.
+- New registrations start with both email and SMS membership updates off. Obtain a separate opt-in for each channel. Reception should obtain agreement before enabling it for a walk-in. Members can change both in Profile.
 - In Notifications, select email and SMS independently for registration, payment, activation, renewal, expiry and low visits. The initial thresholds are three calendar days before expiry in branch time and two remaining visits. The thresholds can be changed. A new paid plan may trigger separate payment and membership messages.
 - Each event is recorded once per eligible channel and subscription, with a one-time welcome per account. An early renewal suppresses the old term's expiry reminder. Already queued items are rechecked for changed contact details and preferences. No retrospective welcome or payment messages are sent when channels are enabled.
 - Accepted means the provider accepted the submission. Final handset delivery and inbox placement are unverified. Review SMS message IDs in the provider dashboard. Rate limits get two retries after five and ten minutes. Check ambiguous outcomes with the provider before resending. Rejected or skipped messages are not automatically retried.

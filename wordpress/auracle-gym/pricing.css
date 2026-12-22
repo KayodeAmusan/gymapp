@@ -1,0 +1,11 @@
+.gym-rates{max-width:1040px;margin:auto;color:#141619;font-family:Barlow,Arial,sans-serif}
+.gym-rates h2{font:600 clamp(34px,4vw,54px)/1 Teko,sans-serif;text-transform:uppercase}
+.gym-rates table{width:100%;border-collapse:collapse;margin-bottom:22px;font-size:18px;font-variant-numeric:tabular-nums}
+.gym-rates th,.gym-rates td{padding:18px;text-align:right;border-bottom:1px solid #dedfe2}
+.gym-rates th:first-child{text-align:left}
+.gym-rates thead{background:#101115;color:#fff;border-bottom:4px solid #ce1b20}
+.gym-rates tbody tr:nth-child(even){background:#f6f6f7}
+.gym-rates p{margin:6px 0;color:#43454b}
+.gym-rate{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px;background:#15161a;color:white;margin:22px 0;font-size:19px;border-left:5px solid #ce1b20}
+.gym-contact{display:inline-block;margin-bottom:1rem}
+@media(max-width:800px){.gym-rates table,.gym-rates tbody,.gym-rates tr{display:block}.gym-rates thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}.gym-rates th,.gym-rates td{display:flex;justify-content:space-between;padding:9px 14px;font-size:16px}.gym-rates tbody th{background:#101115;color:white;border-left:4px solid #ce1b20}.gym-rates td:before{content:attr(data-label);color:#565963}.gym-rates tr{margin-bottom:14px}.gym-rate{font-size:16px;padding:12px}}
