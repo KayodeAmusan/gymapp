@@ -1,0 +1,31 @@
+/*
+Theme Name: Auracle Gym
+Version: 3.2
+Description: Soho24 adaptation of FitnessClub by Colorlib, CC BY 3.0. https://colorlib.com/wp/template/fitnessclub/
+*/
+.bj-original-hero,.inner{background-image:var(--banner)!important;background-position:center center!important;background-size:cover!important;background-color:#080808}
+.bj-header .logo a,.review-nav .review-nav__brand{display:flex!important;align-items:center;gap:10px;white-space:nowrap;color:white!important}
+.gymname,.mark{display:inline-flex;align-items:center;justify-content:center;color:white;text-transform:uppercase;font:700 35px/1 Teko,Impact,sans-serif}
+.mark{background:#ff412d;width:47px;height:47px;flex:none}.mark svg{width:28px;height:28px;stroke:white;stroke-width:2;fill:none}
+.custom{max-height:48px;width:auto!important}
+.inner{padding:130px 0}.inner h1{font-size:clamp(44px,6vw,96px);color:#fff;text-transform:uppercase;max-width:65%}
+.copy{padding-block:75px;min-height:380px}.copy h2{margin:24px 0}.copy a:not(.btn){color:#b51016;text-decoration:underline}.copy .btn{margin-top:30px}
+.copy .plans section:first-child :is(h2,p,a){color:#fff}
+.copy .search-field,.copy .search-submit{border:1px solid #ddd;padding:12px}.copy .search-submit{background:#c11;color:white}
+.team-area img,.about-area img,.about-area2 img,.home-blog-area img{object-fit:cover;height:auto!important}
+#enquiry :is(input,textarea){display:block;width:100%;border:1px solid #ccc;padding:12px;margin-bottom:14px;color:#171717;background:white}
+#enquiry .btn{color:white;background:#ba1015}
+@media(max-width:1250px){.gymname{font-size:28px}.mark{height:38px;width:38px}}
+@media(max-width:820px){.copy .plans,.copy .steps{grid-template-columns:1fr}.bj-original-hero{background-position:78% center!important;background-image:linear-gradient(0deg,#000b 8%,#0007 55%,#0001 90%),var(--banner)!important}.inner{padding:90px 14px}.inner h1{max-width:90%}.gymname{font-size:26px}.mark{width:34px;height:34px}}
+
+@media(min-width:821px){body .slider-area .bj-original-hero{background-position:96% center!important;background-image:linear-gradient(90deg,#0009,transparent 68%),var(--banner)!important}}
+@media(min-width:992px){body .bj-header .main-menu #navigation>li{margin:0 1.4vw!important}body .bj-header .main-menu #navigation>li>a{padding-inline:0!important}.gymname{font-weight:600;font-size:32px}}
+@media(min-width:992px) and (max-width:1350px){body .bj-header .main-menu #navigation>li{margin:0 .72vw!important}.gymname{font-size:25px}}
+@media(max-width:820px){body .slider-area .bj-original-hero{background-position:81% center!important}}
+body .hero__caption h1{text-wrap:balance}.copy h2 a{color:#141414}
+
+
+
+@media(max-width:991px){html,body{overflow-x:clip}}
+
+.eyebrow{margin-top:64px;color:var(--gym-link)}.lead{font-size:clamp(36px,5vw,64px);margin:10px 0 30px}.plans,.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}.steps{grid-template-columns:repeat(3,1fr)}.steps section,.plans section{padding:clamp(23px,3vw,42px);border-radius:var(--gym-radius);background:var(--gym-surface);border:1px solid color-mix(in srgb,var(--gym-text) 16%,transparent)}.plans section:first-child{background:var(--gym-sidebar);color:var(--gym-ink)}.plans section:first-child a{color:var(--gym-ink)}.plans h2{font-size:38px;margin:24px 0 16px}.plans a{font-weight:700}.steps h3{letter-spacing:-.04em;font-size:22px}.steps span{color:var(--gym-link)}.notice{font-size:14px}details{padding:22px 0;border-bottom:1px solid #9996}summary{cursor:pointer;font-weight:bold}

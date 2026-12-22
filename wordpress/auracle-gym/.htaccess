@@ -1,0 +1,6 @@
+<IfModule mod_headers.c>
+<FilesMatch "\.(css|js|woff2|webp|avif|png)$">
+Header unset Cache-Control
+Header always set Cache-Control "public, max-age=604800"
+</FilesMatch>
+</IfModule>

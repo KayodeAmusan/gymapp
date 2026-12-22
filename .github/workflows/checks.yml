@@ -1,0 +1,44 @@
+name: Portal and theme checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, sqlite3, mbstring, gd, fileinfo, curl, xml
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.18.0'
+          cache: npm
+      - name: Prepare isolated application
+        run: |
+          cp .env.example .env
+          composer install --prefer-dist --no-interaction --no-progress
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --force
+      - name: Build production assets
+        run: |
+          npm ci
+          npm run build
+      - name: Run feature tests and check WordPress PHP
+        run: |
+          php vendor/bin/phpunit
+          php -l wordpress/auracle-gym/functions.php
+          php -l wordpress/auracle-gym/index.php
